@@ -1,0 +1,8 @@
+# Configuration cron pour rapport journalier
+# Génération du rapport à 20h00 tous les jours
+
+# Format: minute heure jour mois jour_semaine commande
+0 20 * * * cd /home/ubuntu/Projet_Python_Git && /home/ubuntu/Projet_Python_Git/venv/bin/python3 scripts/daily_report.py >> logs/cron.log 2>&1
+
+# Pour tester toutes les 5 minutes (décommenter pour tests):
+# */5 * * * * cd /home/ubuntu/Projet_Python_Git && /home/ubuntu/Projet_Python_Git/venv/bin/python3 scripts/daily_report.py >> logs/cron.log 2>&1
