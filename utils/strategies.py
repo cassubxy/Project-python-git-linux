@@ -56,3 +56,40 @@ def momentum_strategy(df, capital, short_window=20, long_window=50):
     
     return results, float(portfolio_values[-1]) 
 
+def rebalanced_portfolio(data, weights, capital, rebalance_freq='monthly'):    
+    portfolio_values = []
+    dates = []
+    
+    # Determine rebalancing periods
+    if rebalance_freq == 'monthly':
+        rebalance_days = 21  # ~1 month trading days
+    elif rebalance_freq == 'quarterly':
+        rebalance_days = 63  # ~3 months
+    elif rebalance_freq == 'yearly':
+        rebalance_days = 252  # ~1 year
+    else:
+        rebalance_days = len(data)  # No rebalancing
+    
+    cash = capital
+    shares = {col: 0 for col in data.columns}
+    
+    # Initial purchase
+    for i, asset in enumerate(data.columns):
+        shares[asset] = (cash * weights[i]) / data[asset].iloc[0]
+    
+    for day, (date, row) in enumerate(data.iterrows()):
+        # Rebalance at intervals
+        if day > 0 and day % rebalance_days == 0:
+            # Liquidate current positions
+            cash = sum(shares[asset] * row[asset] for asset in data.columns)
+            
+            # Buy according to target weights
+            for i, asset in enumerate(data.columns):
+                shares[asset] = (cash * weights[i]) / row[asset]
+        
+        # Calculate portfolio value
+        portfolio_value = sum(shares[asset] * row[asset] for asset in data.columns)
+        portfolio_values.append(portfolio_value)
+        dates.append(date)
+    
+    return pd.Series(portfolio_values, index=dates)
